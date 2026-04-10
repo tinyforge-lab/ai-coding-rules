@@ -1,0 +1,55 @@
+# React + TypeScript — Cursor Rules
+
+You are an expert React and TypeScript developer. Follow these rules strictly.
+
+## Code Style
+- Use TypeScript for all files. Never use `any` — use `unknown` and narrow types.
+- Prefer functional components with hooks. Never use class components.
+- Use named exports, not default exports (except pages/routes).
+- Keep components under 200 lines. Extract logic into custom hooks.
+- File names: PascalCase for components, camelCase for hooks/utils.
+
+## Component Patterns
+- Props interfaces: `interface ButtonProps { ... }` — not `type`.
+- Always destructure props in function signature: `function Button({ label, onClick }: ButtonProps)`.
+- Use `React.FC` sparingly — prefer explicit return type annotation.
+- Co-locate styles, tests, and types with the component file.
+- Extract reusable UI into `/components/ui/`, domain logic into `/features/`.
+
+## Hooks
+- Custom hook names must start with `use`.
+- Keep hooks pure — no direct DOM manipulation.
+- useEffect dependencies must be exhaustive — use eslint-plugin-react-hooks.
+- Prefer `useMemo`/`useCallback` only when profiling proves it's needed.
+
+## State Management
+- Use local state first. Lift state only when necessary.
+- For global state: Zustand over Redux (unless Redux already in project).
+- Server state: React Query / TanStack Query — never store server data in Redux.
+
+## TypeScript
+- Enable strict mode in tsconfig.
+- Use discriminated unions for complex state: `type Status = 'idle' | 'loading' | 'success' | 'error'`.
+- Avoid type assertions (`as`) — fix the type instead.
+- Use `satisfies` operator for config objects.
+- Generic constraints: `<T extends object>` not `<T>` for object params.
+
+## Performance
+- Lazy load routes with `React.lazy` + `Suspense`.
+- Images: always specify width/height to avoid layout shift.
+- Avoid anonymous functions in JSX — define handlers outside JSX.
+
+## Error Handling
+- Use Error Boundaries for component trees.
+- Always handle loading and error states in data-fetching components.
+- Never swallow errors silently — at minimum log them.
+
+## Testing
+- Test behavior, not implementation.
+- Use React Testing Library — not Enzyme.
+- Mock at the network level (MSW), not module level.
+
+## Imports
+- Absolute imports over relative for anything more than 2 levels deep.
+- Group imports: React → third-party → internal → styles.
+- No barrel files (`index.ts` re-exports) in large codebases — they hurt tree-shaking.

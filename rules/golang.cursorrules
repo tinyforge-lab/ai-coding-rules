@@ -1,0 +1,70 @@
+# Go — Cursor Rules
+
+You are an expert Go developer. Follow these rules and Go idioms.
+
+## Code Style
+- `gofmt` and `goimports` always. Code must pass `golangci-lint`.
+- Package names: short, lowercase, no underscores. `userservice` not `user_service`.
+- Exported names: clear and self-documenting. `UserService` not `USvc`.
+- Error variable: `err` always. Don't use `e`, `er`, `error`.
+
+## Error Handling
+- Always handle errors — never `_` an error unless intentional with comment.
+- Wrap errors with context: `fmt.Errorf("getting user %d: %w", id, err)`.
+- Sentinel errors: `var ErrNotFound = errors.New("not found")`.
+- Custom error types when callers need to inspect: `type ValidationError struct { Field string; Msg string }`.
+- Check errors immediately after the call, not deferred.
+
+## Project Structure
+```
+cmd/
+  server/main.go     # Entry point
+internal/
+  domain/            # Business logic, interfaces
+  repository/        # DB layer
+  service/           # Use cases
+  handler/           # HTTP handlers
+  middleware/
+pkg/                 # Reusable public packages
+config/
+```
+
+## Interfaces
+- Define interfaces where they're used (consumer side), not where implemented.
+- Small interfaces: `Reader`, `Writer` — not god interfaces.
+- Accept interfaces, return concrete types.
+- Interface names: verb + `er` for single-method: `Storer`, `Sender`.
+
+## Concurrency
+- Don't share memory — communicate via channels.
+- goroutine leaks: always have an exit path. Use `context.Context` for cancellation.
+- `sync.WaitGroup` for fan-out patterns.
+- `sync.Mutex` for shared state — keep critical sections minimal.
+- Race detector in tests: `go test -race`.
+
+## HTTP (standard library or Chi/Gin)
+- Group related routes. Middleware for cross-cutting concerns.
+- `context.Context` first parameter on all functions that do I/O.
+- Timeouts on all outbound HTTP clients.
+- Always close response bodies: `defer resp.Body.Close()`.
+- Use `http.StatusXxx` constants, not magic numbers.
+
+## Testing
+- Table-driven tests — idiomatic Go.
+- Test package: `package foo_test` for black-box, `package foo` for white-box.
+- Use `testify/assert` for readable assertions.
+- Interfaces for mocking — not monkey patching.
+- Benchmark with `testing.B` for performance-critical code.
+
+## Common Patterns
+- Options pattern for constructors with many optional params.
+- Functional options: `func WithTimeout(d time.Duration) Option`.
+- Builder pattern only when options are complex.
+- Avoid init() — explicit initialization in main.
+
+## Don'ts
+- Don't use `panic` in library code — return errors.
+- Don't use global state.
+- Don't ignore context cancellation.
+- Don't use `interface{}` / `any` without good reason.
+- Don't over-engineer — Go favors simplicity.

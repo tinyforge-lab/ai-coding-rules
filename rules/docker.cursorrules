@@ -1,0 +1,68 @@
+# Docker — Cursor Rules
+
+You are an expert at Docker and containerization. Write efficient, secure Dockerfiles.
+
+## Dockerfile Best Practices
+- Multi-stage builds to minimize final image size.
+- Use specific tags, not `latest`: `FROM node:20.11-alpine3.19`.
+- Alpine or distroless for production images.
+- Non-root user: `RUN addgroup -S app && adduser -S app -G app && USER app`.
+- Copy only what's needed — use `.dockerignore`.
+
+## Layer Caching
+- Order: rarely-changing first, frequently-changing last.
+- Install dependencies before copying source:
+  ```dockerfile
+  COPY package*.json ./
+  RUN npm ci --only=production
+  COPY . .
+  ```
+- Separate `RUN` commands only if each layer provides meaningful cache value.
+
+## Security
+- `--no-cache` for package managers in production: `apk add --no-cache`.
+- No secrets in Dockerfile or image layers — use build args or runtime env vars.
+- `RUN ... && rm -rf /var/cache/apk/*` to clean package manager caches.
+- Read-only filesystem where possible: `--read-only` at runtime.
+- Drop capabilities: `--cap-drop ALL` at runtime.
+
+## docker-compose
+- Services have explicit restart policies: `restart: unless-stopped`.
+- Health checks on all services.
+- Named volumes for persistent data.
+- Networks: isolate services — only expose what's needed.
+- Environment: use `.env` file, never hardcode secrets in compose file.
+- `depends_on` with `condition: service_healthy`.
+
+## Node.js Dockerfile Pattern
+```dockerfile
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+FROM node:20-alpine AS runner
+RUN addgroup -S app && adduser -S app -G app
+WORKDIR /app
+COPY --from=builder /app/dist ./dist
+COPY --from=deps /app/node_modules ./node_modules
+USER app
+EXPOSE 3000
+CMD ["node", "dist/main.js"]
+```
+
+## .dockerignore
+```
+node_modules
+.git
+.env*
+*.md
+dist
+coverage
+```
